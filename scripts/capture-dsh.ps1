@@ -8,6 +8,7 @@ $sig = @'
 using System;
 using System.Runtime.InteropServices;
 public class Win {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -31,6 +32,7 @@ if ($null -eq $target) {
 }
 if ($null -eq $target) { Write-Output 'NO_WINDOW'; exit 1 }
 
+[Win]::SetProcessDPIAware() | Out-Null
 $h = $target.MainWindowHandle
 [Win]::ShowWindow($h, 9) | Out-Null   # SW_RESTORE
 [Win]::SetForegroundWindow($h) | Out-Null

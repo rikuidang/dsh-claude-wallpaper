@@ -8,6 +8,7 @@ $sig = @'
 using System;
 using System.Runtime.InteropServices;
 public class W2 {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
@@ -21,6 +22,7 @@ Add-Type -TypeDefinition $sig
 $p = Get-Process | Where-Object { $_.MainWindowTitle -like '*DeepSeek Harness*' } | Select-Object -First 1
 if ($null -eq $p) { Write-Output 'NO_WINDOW'; exit 1 }
 
+[W2]::SetProcessDPIAware() | Out-Null
 $h = $p.MainWindowHandle
 [W2]::ShowWindow($h, 9) | Out-Null
 [W2]::SetForegroundWindow($h) | Out-Null
