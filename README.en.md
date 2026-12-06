@@ -46,7 +46,6 @@ The wallpaper engine **can no longer change any text colour**:
 
 ### About page
 
-- The "join the community" section (QQ / Douyin QR codes) is removed;
 - credits are rewritten as upstream attribution plus maintainer credit;
 - the repository link and star button point at this repository.
 
@@ -147,7 +146,7 @@ lib/                     runtime (host half + browser half)
   client.wallpaper-tone.js  colour normalisation in wallpaper mode (pure CSS)
 scripts/
   fuse-wallpaper.mjs     artifact patches: section fusion / colour removal / about repo / tab pruning
-  engine-about.mjs       about page: drop the community section, rewrite credits
+  engine-about.mjs       about page: rewrite credits
   engine-library-merge.mjs  fold the appearance panel into the library tab
   verify-bundle.mjs      evaluates the produced bundle
   capture-dsh.ps1        screenshot the DSH window (self-verification)
