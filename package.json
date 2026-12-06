@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-wallpaper",
   "description": "Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI, merged with the Wallpaper Engine background stack: wallpaper picker, library and rotation, Steam Workshop browser, liquid glass, scene/web/video wallpapers behind the interface.",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",
@@ -37,7 +37,10 @@
     "scripts/verify-bundle.mjs",
     "scripts/fuse-wallpaper.mjs",
     "scripts/verify-fusion.mjs",
-    "lib/.fuse-backup"
+    "lib/.fuse-backup",
+    "scripts/engine-about.mjs",
+    "scripts/capture-dsh.ps1",
+    "scripts/click-dsh.ps1"
   ],
   "keywords": [
     "dsh",
@@ -76,7 +79,8 @@
     "verify": "node scripts/verify-bundle.mjs && node scripts/verify-fusion.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "verify:fusion": "node scripts/verify-fusion.mjs",
-    "postinstall": "node scripts/fuse-wallpaper.mjs || node -e \"console.error('[dsh-claude-wallpaper] wallpaper fusion skipped; run npm run fuse manually')\""
+    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion skipped; run npm run fuse && npm run about')\"",
+    "about": "node scripts/engine-about.mjs"
   },
   "author": "rikuidang",
   "repository": {
