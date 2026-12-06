@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+*.log
+lib/.fuse-backup/
+*.tmp-fuse
+.dsh-fuse.tmp
