@@ -111,6 +111,19 @@ const FONTCOLOR_FUSED = `/* ${FONTCOLOR_MARK} — 不挂 data-we-ui-color：壁�
    （`color: var(--dsw-alias-label-primary)` 之类），实测会误伤 9 条布局/玻璃规则。
    加上冒号后恰好命中那两条纯字色规则。 */
 const LABELBLOCK_RE = /\{[^{}]*--dsw-alias-label-primary\s*:[^{}]*\}/g;
+
+/* ══ ①d 引擎侧：「关于」页换成本仓库 ═══════════════════════════════════════
+   上游把仓库地址硬编码在产物里（关于页的 Star 按钮与可复制的地址行都读它）。
+   合并版换了作者与仓库 ⇒ 统一替换。 */
+const REPO_MARK = 'dsh:about-repo';
+const REPO_FROM = 'https://github.com/elysia395/dsh-wallpaper-engine';
+const REPO_TO = 'https://github.com/rikuidang/dsh-claude-wallpaper';
+
+/* ══ ①e 引擎侧：去掉「扩展」页签 ═══════════════════════════════════════════
+   用户口径：扩展那一页不要。从 PICKER_TABS 里摘掉该表项即可，
+   渲染分支 `if (activeTab === "extensions")` 因永远不会命中而自然失效。 */
+const EXTTAB_MARK = 'dsh:no-extensions-tab';
+const EXTTAB_ANCHOR = '{ id: "extensions", get label() { return weT("扩展"); } },';
 const LABELBLOCK_MARK = 'dsh:no-font-color-block';
 const LABELBLOCK_FUSED = `{ /* ${LABELBLOCK_MARK} */ }`;
 
@@ -132,10 +145,15 @@ const THEME_MARK = 'id:"wallpaper"';
    只在这一份产物里加一张隐藏表，模块页签与分组渲染各跳过命中项。
    这样两边的设置值仍然各自保存，只是界面上不再重复暴露。 */
 const DEDUPE_MARK = 'dsh:dedupe';
-const DEDUPE_HIDDEN = '["appearance","sidebar"]';
+const DEDUPE_HIDDEN = '["sidebar"]';
+
+const DEDUPE_HIDE_ROWS = '["palette","paletteCards","brand","brandLockup","sidebarBrand"]';
 
 const DEDUPE_ANCHOR_ZA = 'za="claude-style",';
-const DEDUPE_ZA_REPLACED = `za="claude-style",__dscwHide=new Set(${DEDUPE_HIDDEN}),/* ${DEDUPE_MARK} */`;
+const DEDUPE_ZA_REPLACED = `za="claude-style",__dscwHide=new Set(${DEDUPE_HIDDEN}),__dscwHideRows=new Set(${DEDUPE_HIDE_ROWS}),/* ${DEDUPE_MARK} */`;
+
+/* 行级过滤：实验性的「背景不透明度」「页面缩放」要保留，只藏颜色类控件。
+   行对象带 pref（普通行）或 mark（特殊行），两者取其一比对。 */
 
 const DEDUPE_ANCHOR_GROUPS = 'for(let r of e.groups(t)){';
 const DEDUPE_GROUPS_REPLACED = 'for(let r of e.groups(t)){if(__dscwHide.has(r.id))continue;';
@@ -185,6 +203,8 @@ const targets = [
   { name: 'engine', path: ENGINE_CLIENT, matcher: ENGINE_RE, replacement: ENGINE_FUSED, mark: ENGINE_MARK },
   { name: 'fontcolor', path: ENGINE_CLIENT, matcher: FONTCOLOR_RE, replacement: FONTCOLOR_FUSED, mark: FONTCOLOR_MARK },
   { name: 'labelblocks', path: ENGINE_CLIENT, matcher: LABELBLOCK_RE, replacement: LABELBLOCK_FUSED, mark: LABELBLOCK_MARK, global: true },
+  { name: 'about-repo', path: ENGINE_CLIENT, matcher: REPO_FROM, replacement: REPO_TO, mark: REPO_MARK, global: true },
+  { name: 'no-ext-tab', path: ENGINE_CLIENT, matcher: EXTTAB_ANCHOR, replacement: `/* ${EXTTAB_MARK} */`, mark: EXTTAB_MARK },
   { name: 'theme', path: THEME_SETTINGS, matcher: THEME_RE, replacement: THEME_FUSED, mark: THEME_MARK },
   { name: 'dedupe-za', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_ZA, replacement: DEDUPE_ZA_REPLACED, mark: DEDUPE_MARK },
   { name: 'dedupe-groups', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_GROUPS, replacement: DEDUPE_GROUPS_REPLACED, mark: DEDUPE_GROUPS_REPLACED },

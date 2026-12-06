@@ -19,14 +19,14 @@ Add-Type -TypeDefinition $sig
 
 $target = $null
 foreach ($p in Get-Process | Where-Object { $_.MainWindowTitle -ne '' }) {
-  if ($p.MainWindowTitle -like '*DeepSeek*' -or $p.MainWindowTitle -like '*dsh*') {
+  if ($p.MainWindowTitle -like '*DeepSeek Harness*') {
     $target = $p; break
   }
 }
 if ($null -eq $target) {
   # 退一步：找 Electron 进程
   foreach ($p in Get-Process | Where-Object { $_.MainWindowTitle -ne '' }) {
-    if ($p.ProcessName -like '*electron*' -or $p.ProcessName -like '*dsh*') { $target = $p; break }
+    if ($p.ProcessName -like '*electron*') { $target = $p; break }
   }
 }
 if ($null -eq $target) { Write-Output 'NO_WINDOW'; exit 1 }
