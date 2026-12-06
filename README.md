@@ -1,100 +1,183 @@
-# Claude Style × 壁纸引擎（合并版）
+# dsh-claude-wallpaper
 
-一个插件、一个开关、一条 patch：Claude Style 的主题能力 + 壁纸引擎的**整套背景体系**。
+[English](README.en.md) | **简体中文**
 
-## 为什么是"依赖"而不是"重写"
+把 [Claude Style](#上游项目) 主题与 [壁纸引擎](#上游项目) 的背景体系合并成的**一个** DeepSeek Harness 插件：设置里只有一个入口，界面是 Claude Code 的观感，背后是 Wallpaper Engine 的壁纸。
 
-上一版我重写了一个简化背景（只有图层 + 六个路由），把壁纸选择器、壁纸库、轮播、液态玻璃、
-创意工坊都当"非背景"裁掉了 —— 这是错的。这些恰恰是背景体系的主体：没有选择器就换不了壁纸，
-没有壁纸库就看不到列表，没有液态玻璃背景就只是一块生硬的图。
+---
 
-所以这一版**一行代码都不重写**：把壁纸引擎原样作为 `dependencies` 装进来，只在我们的 patch 里
-插入背景相关的行。Claude Style 的 `lib/` 与原版 0.22.6 逐字节一致（已用 md5 对账）。
+## 上游项目
 
-## 插入的行
+本项目不是从零写的，它是两个 MIT 开源项目合并后的产物。所有主题能力、壁纸渲染能力的著作权归各自作者。
 
-| 行 id | 包 | 提供什么 |
+| 上游 | 仓库 | 合并基线 |
 |---|---|---|
-| `ui-skin-claude-wallpaper` | `dsh-claude-wallpaper` | Claude Style 本体：主题、品牌、输入框、会话、统计、侧栏、动效、Sodium |
-| `wallpaper-engine` | `dsh-plugin-wallpaper-engine` | Steam 库发现、壁纸扫描、清单与设置、场景渲染页、媒体路由 |
-| `wallpaper-engine-media-bridge` | `…-media-bridge` | 壁纸域宿主路由 + 浏览器半边：`/inventory`、`/media`、`/preview`、`/scene-*`、上传、URL 导入、属性面板、遮挡轮播 |
-| `wallpaper-engine-glass` | `…-glass` | 液态玻璃：玻璃层、预设、颜色/保真度/分组策略 |
+| Claude Style | https://github.com/Nwflower/dsh-claude-style | `dsh-claude-style@0.22.6` |
+| 壁纸引擎 | https://github.com/elysia395/dsh-wallpaper-engine | `dsh-plugin-wallpaper-engine@1.5.2` |
 
-## 有意不插入的行
+两者的 MIT 许可与版权声明继续有效，详见 [LICENSE](LICENSE) 与 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。
 
-这些不是"背景"，所以不带：
+## 为什么要合并
 
-- `wallpaper-engine-fx` — 点击与拖尾特效
-- `wallpaper-engine-parallax` — 3D 视差
-- `wallpaper-engine-pet-link` — 桌宠联动
-- `wallpaper-engine-mascot-avatar` — 吉祥物与会话头像
-- `wallpaper-engine-about-notice` — 关于页与更新公告
-- `wallpaper-engine-fonts` — 字体系统
+两个插件单独装能一起用，但会有三个问题：
 
-`/inventory` 的 `components` 实测为 `{'about-notice': 'missing', 'mascot-avatar': 'missing', 'media-bridge': 'started'}` —— 正是这组取舍。
+1. **设置里两个入口** —「Claude Style」和「壁纸引擎」并列，用户不知道哪个管什么。
+2. **配色互相打架** — 壁纸引擎有一套「全局 UI 配色」，会把宿主的颜色令牌改写成它自己的 accent。结果是思考流、输入框提示、文件路径这些**正文级文字**被染成强调色（实测 `rgb(117,230,245)` 青），和主题不协调。
+3. **同功能两套控件** — 背景不透明度、侧栏、圆角各有两个滑杆。
 
-## 功能面
+合并版把这三件事一次性解决。
 
-**背景**
-- 换壁纸：右侧栏「壁纸库」页签（`dsh-plugin-wallpaper-engine/library`），或设置页的壁纸选择器
-- 壁纸类型：Scene（WebWallGL 实时渲染）/ Web / Video / Image，含幻灯片项目
-- 壁纸库：搜索、分页、下钻、批量操作、隐藏/恢复、删除自己下载的、素材目录
-- 创意工坊：搜索、标签筛选、DepotDownloader 下载、扫码登录
-- 轮播：轮播组、间隔、随机/顺序、过场（cut / wipe / fade）
-- 效果：滤镜、取景、明暗、模糊、暗化遮罩、壁纸不透明度
-- 播放：帧率上限、倍速、音量、三种暂停策略、启动暂停
+## 改了什么
 
-**液态玻璃**
-- 主题模式 `glass`，7 个内置预设 + 自定义
-- 8 个分组的独立策略（侧栏 / 对话 / 设置窗 / 思考态 / 浮层 / 文件预览 / 悬停卡）
-- 配色、透明度、模糊、保真度、釉光、圆角、边框
+### 设置界面
 
-**Claude Style**
-主题、品牌与品牌预设、调色板、输入框改造、模型选择器、权限、统计与费用、会话面板、
-会话搜索/压缩/回滚、侧栏与导航、动效、Sodium 渲染引擎。
+- 壁纸引擎**不再注册独立的设置分区**。它的设置渲染在 Claude Style 设置页的「壁纸」页签里。
+- 「壁纸」页签内，壁纸引擎原来的「外观」子页签被移除；**主题模式、主题预设、液态玻璃与圆角**直接并入「壁纸库」页签下方。
+- 「字体与排版」与「Beta 实验室」两个子页签移除（前者依赖未安装的 fonts 子包，后者是实验性内圆角玻璃）。
+- 「扩展」页签移除（头像 / 特效 / 视差三个模块所在页）。
 
-## 路由
+### 配色
 
-| 前缀 | 说明 |
+壁纸引擎**不再具备任何修改文字颜色的能力**：
+
+- 不再挂 `data-we-ui-color` 门 —— 该门下的 5 条规则（链接 / 文件路径 / 输入框文字 / 光标 / 业务色）全部失效；
+- 清空两处直接改写 `--dsw-alias-label-*` 的规则（浅色提亮、左栏空窗兜底）；
+- 壁纸模式下 Claude Style 的字阶统一提白，思考流正文不再随壁纸取样变色。
+
+### 关于页
+
+- 「加入交流群」整节（QQ / 抖音二维码）移除；
+- 贡献者致谢改为上游项目归属 + 维护者署名；
+- 仓库链接与 Star 按钮指向本项目。
+
+### 保留的功能
+
+- **主题**：Claude Code 观感、品牌预设、调色板、字体、输入框、会话面板、动效、统计与费用、会话搜索/压缩/回滚
+- **壁纸**：Scene / Web / Video / Image 四类；壁纸库、轮播、Steam 创意工坊下载；液态玻璃；场景实时渲染（WebWallGL）
+
+## 安装
+
+### 前置条件
+
+| 依赖 | 版本 |
 |---|---|
-| `/wallpaper-engine/inventory` | 壁纸清单（52 张实测）+ playlists + folders + components |
-| `/wallpaper-engine/settings` | 设置读写（含全部玻璃参数） |
-| `/wallpaper-engine/glass-presets` | 玻璃预设清单 / 导入导出 |
-| `/wallpaper-engine/workshop/*` | 创意工坊搜索 / 工具状态 / 下载任务 |
-| `/wallpaper-engine/media` `/preview` `/scene-*` | 媒体、预览、场景载荷与实时渲染页 |
-| `/dsh-claude-wallpaper/*` | Claude Style 原有路由族（不变的 19 条） |
+| DeepSeek Harness | `>= 0.2.2-rc.3` |
+| Node.js | `>= 22.12.0` |
 
-## 数据
+壁纸功能需要本机安装 [Wallpaper Engine](https://www.wallpaperengine.io/)（Steam），插件会从 Steam 库目录自动发现壁纸。没有 Wallpaper Engine 也能装，只是没有可选的壁纸源。
 
-- 壁纸引擎：`~/.dsh-wallpaper-engine/`（设置、缓存、缩略图、字体集、玻璃预设）
-- Claude Style：`~/.dsh/dsh-claude-wallpaper/`
+### 方式一：从 Release 安装（推荐）
 
-两者各自独立，互不覆盖。
+1. 打开 [Releases](https://github.com/rikuidang/dsh-claude-wallpaper/releases)，下载最新版本的 `dsh-claude-wallpaper-<version>.tgz`。
+2. 在 DSH 里安装这个包（插件管理器的「从文件安装」，或按下节手动执行）。
+3. **等安装脚本跑完**。`postinstall` 会把壁纸引擎产物里的补丁重新打上（融合、去字色、关于页、页签），日志里应能看到：
 
-## 验证记录
+   ```
+   engine: fused / fontcolor: fused / labelblocks: fused(2)
+   about-repo: fused(1) / expose-mode: fused
+   no-typo-tab: fused / no-beta-tab: fused / no-app-tab: fused / no-ext-tab: fused
+   join-group: removed / credits: updated / merge: applied
+   ```
 
-安装结果 `application: applied`，无警告。实测：
+   任何一项报 `anchor missing` 说明依赖版本变了，锚点对不上，需要在仓库里更新脚本。
+4. **重启 DSH**，然后刷新界面。
+
+### 方式二：手动安装
+
+```bash
+cd ~/.dsh/profiles/desktop
+pnpm add file:/path/to/dsh-claude-wallpaper-<version>.tgz
+```
+
+装完后确认两件事：
+
+```bash
+# 1. 依赖在 profile 里
+python -c "import json;print(json.load(open('package.json'))['dependencies'].get('dsh-claude-wallpaper'))"
+
+# 2. 补丁已经打上（跑 postinstall）
+cd node_modules/dsh-claude-wallpaper
+npm run fuse && npm run about && npm run merge-library
+```
+
+然后重启 DSH。
+
+### 方式三：从源码
+
+```bash
+git clone https://github.com/rikuidang/dsh-claude-wallpaper.git
+cd dsh-claude-wallpaper
+pnpm pack
+# 用打出来的 tgz 按「方式一」安装
+```
+
+源码目录里**不能**直接用 `pnpm link` 装：`link:` 协议不会安装被链接包的依赖，壁纸引擎的行会全部 `ERR_MODULE_NOT_FOUND`。
+
+### 安装后自检
+
+打开 **设置 → Claude Style**，确认：
+
+- [ ] 左侧导航里**只有**「Claude Style」，没有独立的「壁纸引擎」
+- [ ] 页签为：通用 / 外观 / 对话 / 输入 / 动效 / 壁纸
+- [ ] 「外观」页里能看到 **背景不透明度**（标着「实验性」）
+- [ ] 「壁纸」页签的页签为：壁纸库 / 播放 / 系统 / 关于（**没有**外观、扩展）
+- [ ] 「壁纸库」页里能看到 **主题模式**（浅色 / 深色 / 玻璃）与 **液态玻璃与圆角**
+- [ ] 「主题预设」有 8 套出厂预设，不是「空预设位」
+- [ ] 思考流正文、输入框提示、文件路径都是白字，没有青色
+
+## 数据与配置
+
+| 内容 | 位置 |
+|---|---|
+| 壁纸引擎设置、缓存、缩略图、玻璃预设 | `~/.dsh-wallpaper-engine/` |
+| Claude Style 设置 | `~/.dsh/dsh-claude-style/` |
+| 插件安装位置 | `~/.dsh/profiles/desktop/node_modules/dsh-claude-wallpaper/` |
+
+两者互不覆盖。想重置壁纸设置，删掉 `~/.dsh-wallpaper-engine/` 即可（会同时清掉自定义预设与上传的壁纸）。
+
+> 玻璃预设出现过「空预设位」，原因是用户层 `glass-presets/` 里残留了**墓碑文件**（`dsh-we/glass-preset-tombstone@1`），把同名出厂预设永久遮住。删掉那些墓碑即可恢复。
+
+## 仓库结构
 
 ```
-/wallpaper-engine/inventory            200   total 52, portable 5
-/wallpaper-engine/settings             200   themeMode=glass, glassFidelity=20
-/wallpaper-engine/glass-presets        200   7 个内置预设
-/wallpaper-engine/media-origin         200   port 59240
-/wallpaper-engine/workshop/search      502   路由正常（Steam 网络不通）
-settings.section                       claude-style(22) + wallpaper-engine(500) 同时激活
-sidebar.right.pane.tab                 dsh-plugin-wallpaper-engine/library 激活
+lib/                     插件运行时（宿主半边 + 浏览器半边）
+  host/                  宿主：路由、设置、融合自愈（fuse.js）
+  client.js              浏览器入口（Claude Style 主体）
+  client.settings.js     设置页（含壁纸页签注入）
+  client.wallpaper-tone.js  壁纸模式下的配色归一（纯 CSS）
+scripts/
+  fuse-wallpaper.mjs     产物补丁：设置分区融合 / 去字色 / 关于页仓库 / 页签裁剪
+  engine-about.mjs       关于页：删交流群、换贡献者
+  engine-library-merge.mjs  把外观面板并进壁纸库页签
+  verify-bundle.mjs      产物可求值性校验
+  capture-dsh.ps1        截取 DSH 窗口（自验用）
+  click-dsh.ps1          窗口内点击后截图（自验用）
+  release.mjs            用 GitHub API 发 Release
+docs/                    变更记录与第三方声明
 ```
 
-## 注意
+## 开发
 
-1. **必须用 tarball 安装**。`link:` 协议不会安装被链接包的依赖，四条壁纸行会
-   `ERR_MODULE_NOT_FOUND`。本包已打成 `dsh-claude-wallpaper-0.23.0.tgz` 并按其安装。
-2. 创意工坊需要外网；当前环境 Steam 连不上，UI 会显示网络失败而不是崩溃。
-3. 壁纸引擎的 2MB 客户端 bundle 与玻璃的 380KB 由宿主按行加载，与 Claude Style 的
-   1.5MB 互不干扰（四个独立工厂注册在同一宿主的模块表里）。
+```bash
+npm run fuse            # 重放全部产物补丁
+npm run about           # 关于页手术
+npm run merge-library   # 外观面板并入壁纸库
+npm run verify          # 产物校验
+npm run release -- v0.0.0 "标题" notes.md assets.tgz
+```
 
-## 第三方
+产物补丁是**构建期文本改写**，运行期零观察者、零 DOM 查询、零网络请求 —— 改的是磁盘上的产物文件，浏览器拿到的就是改好的静态代码。
 
-- `webwallgl`（MIT）— Scene 壁纸渲染引擎
-- `dsh-plugin-wallpaper-engine` 及其子包（MIT）— 壁纸引擎原版
-- Sodium 等见 `docs/NOTICE.md`、`docs/THIRD_PARTY_NOTICES.md`
+`postinstall` 会自动重放这些补丁，所以升级依赖后不会回潮。
+
+## 已知限制
+
+- 补丁锚点绑定上游产物的具体文本。壁纸引擎升级到改了那段代码的版本时，`postinstall` 会报 `anchor missing` 并跳过，需要在 `scripts/` 里更新锚点。
+- 壁纸引擎的「主题与配色」里有主题预设、配色等还留在壁纸库里；只保留主题模式与思考态动图需要行级过滤，而设置行的渲染对象只有 `{rank, node}`，拿不到 pref 名，暂未实现。
+- 液态玻璃的观感由壁纸引擎决定，Claude Style 不覆盖它。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。
+
+上游项目同样为 MIT：Claude Style © Nwflower，壁纸引擎 © elysia395 及其贡献者。本项目对二者的修改同样以 MIT 发布。

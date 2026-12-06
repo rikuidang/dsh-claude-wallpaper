@@ -42,7 +42,8 @@
     "scripts/capture-dsh.ps1",
     "scripts/click-dsh.ps1",
     "scripts/release.mjs",
-    "scripts/engine-library-merge.mjs"
+    "scripts/engine-library-merge.mjs",
+    "README.en.md"
   ],
   "keywords": [
     "dsh",
