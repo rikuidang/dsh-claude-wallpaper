@@ -122,9 +122,18 @@ const REPO_TO = 'https://github.com/rikuidang/dsh-claude-wallpaper';
 /* ══ ①e 引擎侧：去掉「扩展」页签 ═══════════════════════════════════════════
    用户口径：扩展那一页不要。从 PICKER_TABS 里摘掉该表项即可，
    渲染分支 `if (activeTab === "extensions")` 因永远不会命中而自然失效。 */
+/* ══ ①f 引擎侧：暴露「主题模式」面板 ═══════════════════════════════════════
+   用户口径：主题与配色只要「主题模式」（思考动态图 Claude Style 自己有）。
+   renderAppearanceTab 用 themePart 分片，'mode' 就是那一段。
+   注入放在工厂末尾 —— 那里能看见 renderAppearanceTab / setSetting / setTransient / selection；
+   任一符号不在作用域就 catch 掉，全局保持 undefined，Claude Style 那边渲染空行（不炸）。 */
+const MODE_MARK = 'dsh:expose-mode-panel';
+const MODE_HOOK = `;/* ${MODE_MARK} */try{globalThis.__DSH_WPE_MODE_PANEL__=()=>renderAppearanceTab({setSetting,setTransient,sel:selection,themePart:"mode",appearanceSubTab:"theme",tabbedAppearance:true});}catch(e){}`;
+
 const EXTTAB_MARK = 'dsh:no-extensions-tab';
 const EXTTAB_ANCHOR = '{ id: "extensions", get label() { return weT("扩展"); } },';
 const LABELBLOCK_MARK = 'dsh:no-font-color-block';
+const RETURN_AT_ENGINE = /\n\t\treturn module\.exports;/;
 const LABELBLOCK_FUSED = `{ /* ${LABELBLOCK_MARK} */ }`;
 
 /* ══ ② 主题侧：追加第七个页签 ══════════════════════════════════════════════
@@ -204,6 +213,7 @@ const targets = [
   { name: 'fontcolor', path: ENGINE_CLIENT, matcher: FONTCOLOR_RE, replacement: FONTCOLOR_FUSED, mark: FONTCOLOR_MARK },
   { name: 'labelblocks', path: ENGINE_CLIENT, matcher: LABELBLOCK_RE, replacement: LABELBLOCK_FUSED, mark: LABELBLOCK_MARK, global: true },
   { name: 'about-repo', path: ENGINE_CLIENT, matcher: REPO_FROM, replacement: REPO_TO, mark: REPO_MARK, global: true },
+  { name: 'expose-mode', path: ENGINE_CLIENT, matcher: RETURN_AT_ENGINE, replacement: `${MODE_HOOK}\n\t\treturn module.exports;`, mark: MODE_MARK },
   { name: 'no-ext-tab', path: ENGINE_CLIENT, matcher: EXTTAB_ANCHOR, replacement: `/* ${EXTTAB_MARK} */`, mark: EXTTAB_MARK },
   { name: 'theme', path: THEME_SETTINGS, matcher: THEME_RE, replacement: THEME_FUSED, mark: THEME_MARK },
   { name: 'dedupe-za', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_ZA, replacement: DEDUPE_ZA_REPLACED, mark: DEDUPE_MARK },
