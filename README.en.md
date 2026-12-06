@@ -83,9 +83,11 @@ Wallpapers additionally require a local [Wallpaper Engine](https://www.wallpaper
 
 ### Option 2 — install from npm
 
+Published on npm (`latest` = `0.26.1`, MIT):
+
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper
+pnpm add dsh-claude-wallpaper@0.26.1
 ```
 
 Same as above: make sure `postinstall` ran (the twelve patch lines in the log),

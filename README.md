@@ -83,9 +83,11 @@
 
 ### 方式二：从 npm 安装
 
+包已发布到 npm（`latest` = `0.26.1`，MIT）：
+
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper
+pnpm add dsh-claude-wallpaper@0.26.1
 ```
 
 装了之后同样要确认 `postinstall` 跑过（日志会出现那 12 行补丁输出），然后重启 DSH。
