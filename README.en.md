@@ -81,7 +81,17 @@ Wallpapers additionally require a local [Wallpaper Engine](https://www.wallpaper
    Any `anchor missing` line means the pinned upstream text changed and the scripts in `scripts/` need updating.
 4. **Restart DSH**, then reload the UI.
 
-### Option 2 — install manually
+### Option 2 — install from npm
+
+```bash
+cd ~/.dsh/profiles/desktop
+pnpm add dsh-claude-wallpaper
+```
+
+Same as above: make sure `postinstall` ran (the twelve patch lines in the log),
+then restart DSH.
+
+### Option 3 — install manually
 
 ```bash
 cd ~/.dsh/profiles/desktop
@@ -101,7 +111,7 @@ npm run fuse && npm run about && npm run merge-library
 
 Restart DSH afterwards.
 
-### Option 3 — from source
+### Option 4 — from source
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git

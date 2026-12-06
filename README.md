@@ -81,7 +81,16 @@
    任何一项报 `anchor missing` 说明依赖版本变了，锚点对不上，需要在仓库里更新脚本。
 4. **重启 DSH**，然后刷新界面。
 
-### 方式二：手动安装
+### 方式二：从 npm 安装
+
+```bash
+cd ~/.dsh/profiles/desktop
+pnpm add dsh-claude-wallpaper
+```
+
+装了之后同样要确认 `postinstall` 跑过（日志会出现那 12 行补丁输出），然后重启 DSH。
+
+### 方式三：手动安装
 
 ```bash
 cd ~/.dsh/profiles/desktop
@@ -101,7 +110,7 @@ npm run fuse && npm run about && npm run merge-library
 
 然后重启 DSH。
 
-### 方式三：从源码
+### 方式四：从源码
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git
