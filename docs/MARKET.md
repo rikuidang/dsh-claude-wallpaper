@@ -10,6 +10,10 @@ The market reads a curated catalog, not an npm search. Listing means submitting 
 - 目录站点 / Site: https://awesome-dsh-plugin.com
 - 目录 npm 镜像 / npm mirror: `dsh-plugin-catalog`（市场实际拉取的就是它）
 
+## 状态 / Status
+
+已提交 PR：https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/21372
+
 ## 步骤 / Steps
 
 1. Fork `awesome-dsh-plugin/awesome-dsh-plugin`
