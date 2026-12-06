@@ -132,6 +132,13 @@ const MODE_HOOK = `;/* ${MODE_MARK} */try{globalThis.__DSH_WPE_MODE_PANEL__=()=>
 
 /* 「外观」子页签：主题模式搬进 Claude Style 外观页后，这一格不再需要。
    连带 字体与排版 / Beta 实验室 一起消失（它们只属于这一格）。 */
+/* 外观页里只要「主题与配色」「液态玻璃与圆角」两格 —— 字体与排版 / Beta 实验室摘掉。
+   （字体那页的数据源本来就是未安装的 fonts 子包，Beta 是实验性内圆角玻璃。） */
+const NOTYPO_MARK = 'dsh:no-typography-tab';
+const NOTYPO_ANCHOR = '{ id: "typography", label: isSidebar ? weT("字体排版") : weT("字体与排版") },';
+const NOBETA_MARK = 'dsh:no-beta-tab';
+const NOBETA_ANCHOR = '{ id: "beta", label: isSidebar ? "Beta" : weT("Beta 实验室"), isBeta: true, locked: locks.betaLocked, lockReason: locks.betaReason },';
+
 const NOAPPTAB_MARK = 'dsh:no-appearance-tab';
 const NOAPPTAB_ANCHOR = '{ id: "appearance", get label() { return weT("外观"); } },';
 
@@ -219,6 +226,9 @@ const targets = [
   { name: 'labelblocks', path: ENGINE_CLIENT, matcher: LABELBLOCK_RE, replacement: LABELBLOCK_FUSED, mark: LABELBLOCK_MARK, global: true },
   { name: 'about-repo', path: ENGINE_CLIENT, matcher: REPO_FROM, replacement: REPO_TO, mark: REPO_MARK, global: true },
   { name: 'expose-mode', path: ENGINE_CLIENT, matcher: RETURN_AT_ENGINE, replacement: `${MODE_HOOK}\n\t\treturn module.exports;`, mark: MODE_MARK },
+  { name: 'no-typo-tab', path: ENGINE_CLIENT, matcher: NOTYPO_ANCHOR, replacement: `/* ${NOTYPO_MARK} */`, mark: NOTYPO_MARK },
+  { name: 'no-beta-tab', path: ENGINE_CLIENT, matcher: NOBETA_ANCHOR, replacement: `/* ${NOBETA_MARK} */`, mark: NOBETA_MARK },
+  { name: 'no-app-tab', path: ENGINE_CLIENT, matcher: NOAPPTAB_ANCHOR, replacement: `/* ${NOAPPTAB_MARK} */`, mark: NOAPPTAB_MARK },
   { name: 'no-ext-tab', path: ENGINE_CLIENT, matcher: EXTTAB_ANCHOR, replacement: `/* ${EXTTAB_MARK} */`, mark: EXTTAB_MARK },
   { name: 'theme', path: THEME_SETTINGS, matcher: THEME_RE, replacement: THEME_FUSED, mark: THEME_MARK },
   { name: 'dedupe-za', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_ZA, replacement: DEDUPE_ZA_REPLACED, mark: DEDUPE_MARK },

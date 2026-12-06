@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-wallpaper",
   "description": "Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI, merged with the Wallpaper Engine background stack: wallpaper picker, library and rotation, Steam Workshop browser, liquid glass, scene/web/video wallpapers behind the interface.",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",
@@ -41,8 +41,8 @@
     "scripts/engine-about.mjs",
     "scripts/capture-dsh.ps1",
     "scripts/click-dsh.ps1",
-    "scripts/engine-restore-tabs.mjs",
-    "scripts/release.mjs"
+    "scripts/release.mjs",
+    "scripts/engine-library-merge.mjs"
   ],
   "keywords": [
     "dsh",
@@ -81,10 +81,10 @@
     "verify": "node scripts/verify-bundle.mjs && node scripts/verify-fusion.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "verify:fusion": "node scripts/verify-fusion.mjs",
-    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs && node scripts/engine-restore-tabs.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion incomplete; run npm run fuse && npm run about && npm run restore-tabs')\"",
+    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs && node scripts/engine-library-merge.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion incomplete')\"",
     "about": "node scripts/engine-about.mjs",
-    "restore-tabs": "node scripts/engine-restore-tabs.mjs",
-    "release": "node scripts/release.mjs"
+    "release": "node scripts/release.mjs",
+    "merge-library": "node scripts/engine-library-merge.mjs"
   },
   "author": "rikuidang",
   "repository": {
