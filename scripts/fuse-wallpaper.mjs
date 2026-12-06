@@ -130,6 +130,11 @@ const REPO_TO = 'https://github.com/rikuidang/dsh-claude-wallpaper';
 const MODE_MARK = 'dsh:expose-mode-panel';
 const MODE_HOOK = `;/* ${MODE_MARK} */try{globalThis.__DSH_WPE_MODE_PANEL__=()=>renderAppearanceTab({setSetting,setTransient,sel:selection,themePart:"mode",appearanceSubTab:"theme",tabbedAppearance:true});}catch(e){}`;
 
+/* 「外观」子页签：主题模式搬进 Claude Style 外观页后，这一格不再需要。
+   连带 字体与排版 / Beta 实验室 一起消失（它们只属于这一格）。 */
+const NOAPPTAB_MARK = 'dsh:no-appearance-tab';
+const NOAPPTAB_ANCHOR = '{ id: "appearance", get label() { return weT("外观"); } },';
+
 const EXTTAB_MARK = 'dsh:no-extensions-tab';
 const EXTTAB_ANCHOR = '{ id: "extensions", get label() { return weT("扩展"); } },';
 const LABELBLOCK_MARK = 'dsh:no-font-color-block';
@@ -215,6 +220,7 @@ const targets = [
   { name: 'about-repo', path: ENGINE_CLIENT, matcher: REPO_FROM, replacement: REPO_TO, mark: REPO_MARK, global: true },
   { name: 'expose-mode', path: ENGINE_CLIENT, matcher: RETURN_AT_ENGINE, replacement: `${MODE_HOOK}\n\t\treturn module.exports;`, mark: MODE_MARK },
   { name: 'no-ext-tab', path: ENGINE_CLIENT, matcher: EXTTAB_ANCHOR, replacement: `/* ${EXTTAB_MARK} */`, mark: EXTTAB_MARK },
+  { name: 'no-app-tab', path: ENGINE_CLIENT, matcher: NOAPPTAB_ANCHOR, replacement: `/* ${NOAPPTAB_MARK} */`, mark: NOAPPTAB_MARK },
   { name: 'theme', path: THEME_SETTINGS, matcher: THEME_RE, replacement: THEME_FUSED, mark: THEME_MARK },
   { name: 'dedupe-za', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_ZA, replacement: DEDUPE_ZA_REPLACED, mark: DEDUPE_MARK },
   { name: 'dedupe-groups', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_GROUPS, replacement: DEDUPE_GROUPS_REPLACED, mark: DEDUPE_GROUPS_REPLACED },
