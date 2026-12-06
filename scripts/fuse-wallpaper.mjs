@@ -220,7 +220,6 @@ const targets = [
   { name: 'about-repo', path: ENGINE_CLIENT, matcher: REPO_FROM, replacement: REPO_TO, mark: REPO_MARK, global: true },
   { name: 'expose-mode', path: ENGINE_CLIENT, matcher: RETURN_AT_ENGINE, replacement: `${MODE_HOOK}\n\t\treturn module.exports;`, mark: MODE_MARK },
   { name: 'no-ext-tab', path: ENGINE_CLIENT, matcher: EXTTAB_ANCHOR, replacement: `/* ${EXTTAB_MARK} */`, mark: EXTTAB_MARK },
-  { name: 'no-app-tab', path: ENGINE_CLIENT, matcher: NOAPPTAB_ANCHOR, replacement: `/* ${NOAPPTAB_MARK} */`, mark: NOAPPTAB_MARK },
   { name: 'theme', path: THEME_SETTINGS, matcher: THEME_RE, replacement: THEME_FUSED, mark: THEME_MARK },
   { name: 'dedupe-za', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_ZA, replacement: DEDUPE_ZA_REPLACED, mark: DEDUPE_MARK },
   { name: 'dedupe-groups', path: THEME_SETTINGS, matcher: DEDUPE_ANCHOR_GROUPS, replacement: DEDUPE_GROUPS_REPLACED, mark: DEDUPE_GROUPS_REPLACED },

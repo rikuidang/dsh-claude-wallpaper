@@ -40,7 +40,8 @@
     "lib/.fuse-backup",
     "scripts/engine-about.mjs",
     "scripts/capture-dsh.ps1",
-    "scripts/click-dsh.ps1"
+    "scripts/click-dsh.ps1",
+    "scripts/engine-restore-tabs.mjs"
   ],
   "keywords": [
     "dsh",
@@ -79,8 +80,9 @@
     "verify": "node scripts/verify-bundle.mjs && node scripts/verify-fusion.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "verify:fusion": "node scripts/verify-fusion.mjs",
-    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion skipped; run npm run fuse && npm run about')\"",
-    "about": "node scripts/engine-about.mjs"
+    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs && node scripts/engine-restore-tabs.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion incomplete; run npm run fuse && npm run about && npm run restore-tabs')\"",
+    "about": "node scripts/engine-about.mjs",
+    "restore-tabs": "node scripts/engine-restore-tabs.mjs"
   },
   "author": "rikuidang",
   "repository": {
