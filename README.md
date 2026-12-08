@@ -69,28 +69,21 @@
 
 1. 打开 [Releases](https://github.com/rikuidang/dsh-claude-wallpaper/releases)，下载最新版本的 `dsh-claude-wallpaper-<version>.tgz`。
 2. 在 DSH 里安装这个包（插件管理器的「从文件安装」，或按下节手动执行）。
-3. **等安装脚本跑完**。`postinstall` 会把壁纸引擎产物里的补丁重新打上（融合、去字色、关于页、页签），日志里应能看到：
+3. **重启 DSH**，然后刷新界面。
 
-   ```
-   engine: fused / fontcolor: fused / labelblocks: fused(2)
-   about-repo: fused(1) / expose-mode: fused
-   no-typo-tab: fused / no-beta-tab: fused / no-app-tab: fused / no-ext-tab: fused
-   join-group: removed / credits: updated / merge: applied
-   ```
-
-   任何一项报 `anchor missing` 说明依赖版本变了，锚点对不上，需要在仓库里更新脚本。
-4. **重启 DSH**，然后刷新界面。
+安装**不执行任何脚本**：壁纸引擎的代码在构建期就已经冻结进包内的 `vendor/`，安装只是解压。
+所以装完不需要等 `postinstall`，也不会去改动 `node_modules` 里任何别的插件。
 
 ### 方式二：从 npm 安装
 
-包已发布到 npm（`latest` = `0.26.1`，MIT）：
+包已发布到 npm（`latest` = `0.27.0`，MIT）：
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.26.1
+pnpm add dsh-claude-wallpaper@0.27.0
 ```
 
-装了之后同样要确认 `postinstall` 跑过（日志会出现那 12 行补丁输出），然后重启 DSH。
+然后重启 DSH。
 
 ### 方式三：手动安装
 
@@ -99,29 +92,31 @@ cd ~/.dsh/profiles/desktop
 pnpm add file:/path/to/dsh-claude-wallpaper-<version>.tgz
 ```
 
-装完后确认两件事：
+装完确认依赖在 profile 里就行：
 
 ```bash
-# 1. 依赖在 profile 里
 python -c "import json;print(json.load(open('package.json'))['dependencies'].get('dsh-claude-wallpaper'))"
-
-# 2. 补丁已经打上（跑 postinstall）
-cd node_modules/dsh-claude-wallpaper
-npm run fuse && npm run about && npm run merge-library
 ```
 
 然后重启 DSH。
+
+> pnpm 可能提示 `Ignored build scripts`。本包**没有** `postinstall`，这条提示与它无关；
+> 如果 profile 的 `allowBuilds` 里留着旧版本的条目，可以直接删掉。
 
 ### 方式四：从源码
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git
 cd dsh-claude-wallpaper
+node scripts/vendor-upstream.mjs     # 从 npm 拉上游，冻结进 vendor/
+npm run build                        # 融合 / 致谢 / 库合并 / 配色钉子
+npm run verify                      # 产物形态自检
 pnpm pack
 # 用打出来的 tgz 按「方式一」安装
 ```
 
-源码目录里**不能**直接用 `pnpm link` 装：`link:` 协议不会安装被链接包的依赖，壁纸引擎的行会全部 `ERR_MODULE_NOT_FOUND`。
+源码目录里**不能**直接用 `pnpm link` 装：`link:` 协议不会安装被链接包的依赖，
+`webwallgl` 与 `x11` 会缺失。
 
 ### 安装后自检
 
@@ -178,11 +173,12 @@ npm run release -- v0.0.0 "标题" notes.md assets.tgz
 
 产物补丁是**构建期文本改写**，运行期零观察者、零 DOM 查询、零网络请求 —— 改的是磁盘上的产物文件，浏览器拿到的就是改好的静态代码。
 
-`postinstall` 会自动重放这些补丁，所以升级依赖后不会回潮。
+这些补丁全部打在**包内的 `vendor/` 副本**上，产物随 tarball 发布 ⇒ 装到哪都是已经改好的样子，
+不需要在目标机器上重放，也不会随依赖重装而回潮。
 
 ## 已知限制
 
-- 补丁锚点绑定上游产物的具体文本。壁纸引擎升级到改了那段代码的版本时，`postinstall` 会报 `anchor missing` 并跳过，需要在 `scripts/` 里更新锚点。
+- 补丁锚点绑定上游产物的具体文本（`scripts/fuse-wallpaper.mjs` 里的正则/字面量）。要把壁纸引擎升到改了那段代码的版本时，`npm run build` 会报 `anchor missing` 并停下，需要在 `scripts/` 里更新锚点，再重新冻结 `vendor/`。
 - 壁纸引擎的「主题与配色」里有主题预设、配色等还留在壁纸库里；只保留主题模式与思考态动图需要行级过滤，而设置行的渲染对象只有 `{rank, node}`，拿不到 pref 名，暂未实现。
 - 液态玻璃的观感由壁纸引擎决定，Claude Style 不覆盖它。
 
@@ -191,3 +187,4 @@ npm run release -- v0.0.0 "标题" notes.md assets.tgz
 MIT，见 [LICENSE](LICENSE)。
 
 上游项目同样为 MIT：Claude Style © Nwflower，壁纸引擎 © elysia395 及其贡献者。本项目对二者的修改同样以 MIT 发布。
+逐包清单、MIT 全文与「构建期冻结、安装期零脚本」的说明见 [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md)。

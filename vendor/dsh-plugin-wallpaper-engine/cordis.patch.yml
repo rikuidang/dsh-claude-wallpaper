@@ -1,0 +1,29 @@
+# dsh-plugin-wallpaper-engine —— 本发行版内置的 vendor 副本
+#
+# ⚠️ 这不是上游原文件。本文件属于 `dsh-claude-wallpaper` 构建期冻结进来的 vendor 树，
+#    只为满足引擎 `apply()` 里的**子包启动自检**（§0b）：那一段会读本文件取得「本发行版
+#    声明了哪些子包行」，再逐个解析一遍，解析不到就大声抛错。
+#
+# 与原文件的差异（全部因为「融合发行版」这个事实）：
+#   ① 行 `name` 改成**相对本文件所在目录**的路径。上游用裸包名，靠 profile 的
+#      node_modules 解析；本发行版把子包平铺在 `<包根>/vendor/` 下，不安装成独立包，
+#      所以裸名无处可解。DSH 解析 patch 时会把相对行名锚定在 patch 文件旁
+#      （`anchorInsertedPluginNames`），这套写法与宿主同源。
+#   ② 只保留本发行版真正随包发出的子包行（about-notice / mascot-avatar /
+#      media-bridge / glass）。上游另外几条（fx / parallax / fonts / pet-link）
+#      不在本发行版的范围内，删掉以免自检对不存在的包判红。
+#   ③ `id` 与上游逐字一致（`wallpaper-engine-glass` 等被设置页与客户端按 id 引用）。
+#
+# 行集的**唯一真源**是 `dsh-claude-wallpaper/cordis.patch.yml`；本文件不参与装载。
+
+- insert:
+    - id: wallpaper-engine
+      name: '../../dsh-plugin-wallpaper-engine/lib/index.js'
+    - id: wallpaper-engine-about-notice
+      name: '../../dsh-plugin-wallpaper-engine-about-notice/lib/index.js'
+    - id: wallpaper-engine-mascot-avatar
+      name: '../../dsh-plugin-wallpaper-engine-mascot-avatar/lib/index.js'
+    - id: wallpaper-engine-media-bridge
+      name: '../../dsh-plugin-wallpaper-engine-media-bridge/lib/index.js'
+    - id: wallpaper-engine-glass
+      name: '../../dsh-plugin-wallpaper-engine-glass/lib/index.js'

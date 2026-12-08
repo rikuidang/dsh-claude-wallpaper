@@ -24,9 +24,7 @@ const check = (ok, label, detail = '') => {
   else { failures.push(`${label}: ${detail}`); console.log(`  FAIL ${label}: ${detail}`); }
 };
 
-const home = process.env.USERPROFILE || process.env.HOME || '';
-const ENGINE = join(home, '.dsh', 'profiles', 'desktop', 'node_modules',
-  'dsh-plugin-wallpaper-engine', 'lib', 'client.js');
+const ENGINE = join(ROOT, 'vendor', 'dsh-plugin-wallpaper-engine', 'lib', 'client.js');
 const THEME = join(ROOT, 'lib', 'client.settings.js');
 
 check(existsSync(ENGINE), 'engine client bundle present', ENGINE);
@@ -75,26 +73,31 @@ try {
 }
 
 // ④⑤ 行为：把融合进去的「壁纸」模块单独抽出来求值
-// 产物形态：ua=[ns(),…,{ id:"wallpaper", …, groups:()=>[{…,rows:(ctx)=>{…},}],}],Hc=Ut();
-const moduleMatch = themeSource.match(/ua=\[[\s\S]*?id:"wallpaper"[\s\S]*?\}\],(?:[A-Za-z_$]+=)/);
-check(Boolean(moduleMatch), 'wallpaper module body extracted');
+// 产物形态：
+//   ua=[ns(),…,{
+//     id:"wallpaper", label:()=>"壁纸",
+//     groups:()=>[{ id:"wallpaper-pane", label:()=>"", rows:()=>{…} }],
+//   }];
+//   ua=ua.filter(m=>!__dscwHide.has(m.id)),Hc=Ut();
+//
+// ⚠️ 收尾锚点必须是**行首缩进的** `    }];`：产物的 rows() 里自带
+//    `return [{rank:0,node:L.createElement(Section)}];`，裸 `}];` 会先撞上它，
+//    切出来的片段恰好缺掉 groups。用它后面紧跟的 `ua=ua.filter` 再证一次。
+const closeAt = themeSource.search(/\r?\n    \}\]\;ua=/);
+const moduleMatch = closeAt > 0 ? themeSource.slice(0, closeAt) : '';
+check(closeAt > 0, 'wallpaper module body extracted', closeAt > 0 ? '' : 'anchor `\n    }];ua=` missing');
 
-if (moduleMatch) {
+if (moduleMatch.length > 0) {
   // 只在**我们追加的那一项**里取 groups（产物里别处也有 groups:()=>[）
   const wallStart = themeSource.indexOf('id:"wallpaper"');
-  const wallEnd = themeSource.indexOf('],Hc=', wallStart);
-  const wallBody = wallStart >= 0 && wallEnd > wallStart
-    ? themeSource.slice(wallStart, wallEnd)
-    : '';
+  const wallBody = wallStart >= 0 ? themeSource.slice(wallStart, closeAt) : '';
   check(wallBody.length > 0, 'wallpaper module slice located', `start=${wallStart}`);
-  const groupsMatch = wallBody.match(/groups:\(\)=>\[([\s\S]*?)\],\s*\},?\s*$/);
+  // 切片止于模块对象的 `    }` 之前，因此 wallBody 尾字是 groups 数组的 `],`
+  const groupsMatch = wallBody.match(/groups:\(\)=>\[([\s\S]*)\],\s*$/);
+  check(Boolean(groupsMatch), 'groups() body located', groupsMatch ? '' : 'groups:()=>[ … ] not found at the end');
   if (groupsMatch) {
     const fakeReact = { createElement: (type) => ({ $$typeof: 'react.element', type }) };
-    const context = {
-      L: fakeReact,
-      globalThis: {},
-      console,
-    };
+    const context = { L: fakeReact, console };
     context.globalThis = context;
     vm.createContext(context);
 
@@ -102,7 +105,7 @@ if (moduleMatch) {
     try {
       const groups = vm.runInContext(factory, context);
       const list = groups();
-      check(Array.isArray(list) && list.length === 1, 'one group declared');
+      check(Array.isArray(list) && list.length === 1, 'one group declared', `len=${list && list.length}`);
 
       const group = list[0];
       check(group.id === 'wallpaper-pane', 'group id is wallpaper-pane', String(group.id));

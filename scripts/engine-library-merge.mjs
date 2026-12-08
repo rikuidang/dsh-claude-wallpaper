@@ -25,9 +25,8 @@ import { readFileSync, writeFileSync, renameSync, unlinkSync, existsSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const home = process.env.USERPROFILE || process.env.HOME || '';
-const ENGINE = join(home, '.dsh', 'profiles', 'desktop', 'node_modules',
-  'dsh-plugin-wallpaper-engine', 'lib', 'client.js');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ENGINE = join(ROOT, 'vendor', 'dsh-plugin-wallpaper-engine', 'lib', 'client.js');
 
 const MARK = 'dsh:merge-appearance-into-library';
 

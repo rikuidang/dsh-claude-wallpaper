@@ -24,7 +24,8 @@
  *
  *   ② **还原必须用原文，不能用正则**：上一版把 RegExp 对象传给 `split/join`，
  *      还原时把原文替换成了正则的字符串形式，直接写坏了包。
- *      ⇒ 首次修改前把原文备份到 `lib/.fuse-backup/`，还原＝从备份拷回。
+ *      ⇒ 首次修改前把原文备份到 `.build/fuse-backup/`，还原＝从备份拷回。
+ *      备份目录**刻意不放在 `lib/` 下**：`lib` 会随包发布，构建中间产物不该进 tarball。
  *
  * ══ 幂等 ═════════════════════════════════════════════════════════════════════
  *   靠标记注释判定。已改过就跳过；`--revert` 从备份恢复。
@@ -42,19 +43,13 @@ import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const BACKUP_DIR = join(ROOT, 'lib', '.fuse-backup');
+const BACKUP_DIR = join(ROOT, '.build', 'fuse-backup');
 
-/* ── 定位壁纸引擎 ─────────────────────────────────────────────────────────── */
+/* ── 定位壁纸引擎（构建期：只改本仓库自己的 vendor 副本）──────────────────── */
 function resolveEngineDir() {
-  const home = process.env.USERPROFILE || process.env.HOME || '';
-  const candidates = [
-    join(home, '.dsh', 'profiles', 'desktop', 'node_modules', 'dsh-plugin-wallpaper-engine'),
-  ];
-  try { candidates.push(dirname(require.resolve('dsh-plugin-wallpaper-engine/package.json'))); } catch { /* 未安装 */ }
-  for (const dir of candidates) {
-    if (existsSync(join(dir, 'lib', 'client.js'))) return dir;
-  }
-  throw new Error('[fuse] dsh-plugin-wallpaper-engine not found; install it first');
+  const dir = join(ROOT, 'vendor', 'dsh-plugin-wallpaper-engine');
+  if (existsSync(join(dir, 'lib', 'client.js'))) return dir;
+  throw new Error('[fuse] vendor/dsh-plugin-wallpaper-engine is missing; run scripts/vendor-upstream.mjs first');
 }
 
 const ENGINE_CLIENT = join(resolveEngineDir(), 'lib', 'client.js');
@@ -115,9 +110,11 @@ const LABELBLOCK_RE = /\{[^{}]*--dsw-alias-label-primary\s*:[^{}]*\}/g;
 /* ══ ①d 引擎侧：「关于」页换成本仓库 ═══════════════════════════════════════
    上游把仓库地址硬编码在产物里（关于页的 Star 按钮与可复制的地址行都读它）。
    合并版换了作者与仓库 ⇒ 统一替换。 */
-const REPO_MARK = 'dsh:about-repo';
+// 关于页的「项目仓库」地址。替换目标是**字符串字面量内部**，塞不进注释标记，
+// 所以标记就用目标 URL 本身（上游原串在整份产物里只此一处）。
 const REPO_FROM = 'https://github.com/elysia395/dsh-wallpaper-engine';
 const REPO_TO = 'https://github.com/rikuidang/dsh-claude-wallpaper';
+const REPO_MARK = REPO_TO;
 
 /* ══ ①e 引擎侧：去掉「扩展」页签 ═══════════════════════════════════════════
    用户口径：扩展那一页不要。从 PICKER_TABS 里摘掉该表项即可，
@@ -259,12 +256,12 @@ for (const t of targets) {
   if (fused) { report.push([t.name, 'already-fused']); continue; }
 
   if (t.global === true) {
-    // 全局替换：命中所有匹配（清空两处字阶改写块）
-    const hits = text.match(t.matcher);
-    if (hits === null) { report.push([t.name, 'no-target']); continue; }
+    // 全局替换：命中所有匹配（清空两处字阶改写块 / 换掉重复出现的地址）
+    const hits = text.split(t.matcher).length - 1;
+    if (hits === 0) { report.push([t.name, 'no-target']); continue; }
     backupOnce(t.path);
-    writeBreakingLink(t.path, text.replace(t.matcher, t.replacement));
-    report.push([t.name, `fused(${hits.length})`]);
+    writeBreakingLink(t.path, text.split(t.matcher).join(t.replacement));
+    report.push([t.name, `fused(${hits})`]);
     continue;
   }
 

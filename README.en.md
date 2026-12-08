@@ -68,30 +68,23 @@ Wallpapers additionally require a local [Wallpaper Engine](https://www.wallpaper
 ### Option 1 — install from a release (recommended)
 
 1. Open [Releases](https://github.com/rikuidang/dsh-claude-wallpaper/releases) and download `dsh-claude-wallpaper-<version>.tgz`.
-2. Install that package from the DSH plugin manager ("install from file"), or follow Option 2.
-3. **Wait for the install script to finish.** `postinstall` re-applies the patches to the wallpaper engine's bundle (fusing, colour removal, about page, tab pruning). The log should show:
+2. Install that package from the DSH plugin manager ("install from file"), or follow Option 3.
+3. **Restart DSH**, then reload the UI.
 
-   ```
-   engine: fused / fontcolor: fused / labelblocks: fused(2)
-   about-repo: fused(1) / expose-mode: fused
-   no-typo-tab: fused / no-beta-tab: fused / no-app-tab: fused / no-ext-tab: fused
-   join-group: removed / credits: updated / merge: applied
-   ```
-
-   Any `anchor missing` line means the pinned upstream text changed and the scripts in `scripts/` need updating.
-4. **Restart DSH**, then reload the UI.
+Installing runs **no scripts**: the wallpaper engine's code is frozen into the package's `vendor/`
+directory at build time, so installation is just an unpack. There is nothing to wait for and
+nothing outside the package is touched.
 
 ### Option 2 — install from npm
 
-Published on npm (`latest` = `0.26.1`, MIT):
+Published on npm (`latest` = `0.27.0`, MIT):
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.26.1
+pnpm add dsh-claude-wallpaper@0.27.0
 ```
 
-Same as above: make sure `postinstall` ran (the twelve patch lines in the log),
-then restart DSH.
+Then restart DSH.
 
 ### Option 3 — install manually
 
@@ -100,29 +93,31 @@ cd ~/.dsh/profiles/desktop
 pnpm add file:/path/to/dsh-claude-wallpaper-<version>.tgz
 ```
 
-Then confirm two things:
+Confirm the dependency landed in the profile:
 
 ```bash
-# 1. the dependency is in the profile
 python -c "import json;print(json.load(open('package.json'))['dependencies'].get('dsh-claude-wallpaper'))"
-
-# 2. the patches ran
-cd node_modules/dsh-claude-wallpaper
-npm run fuse && npm run about && npm run merge-library
 ```
 
-Restart DSH afterwards.
+Then restart DSH.
+
+> pnpm may print `Ignored build scripts`. This package has **no** `postinstall`, so that notice is
+> unrelated; if the profile's `allowBuilds` still has an entry for an older version, drop it.
 
 ### Option 4 — from source
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git
 cd dsh-claude-wallpaper
+node scripts/vendor-upstream.mjs     # fetch upstream, freeze into vendor/
+npm run build                        # fuse / credits / library merge / colour pins
+npm run verify                       # artifact shape checks
 pnpm pack
 # install the produced tgz as in Option 1
 ```
 
-Do **not** install the source directory with `pnpm link`: the `link:` protocol does not install the linked package's dependencies, and every wallpaper engine row fails with `ERR_MODULE_NOT_FOUND`.
+Do **not** install the source directory with `pnpm link`: the `link:` protocol does not install the
+linked package's dependencies, so `webwallgl` and `x11` go missing.
 
 ### Post-install checklist
 
@@ -179,11 +174,11 @@ npm run release -- v0.0.0 "title" notes.md assets.tgz
 
 The artifact patches are **build-time text rewrites**: at runtime there are no observers, no DOM queries and no network calls — the files on disk are rewritten, so the browser receives the finished static code.
 
-`postinstall` re-applies all of them, so upgrading dependencies does not revert the result.
+Every patch is applied to the **vendored copy inside this package**, and the result ships inside the tarball — so what you install is already patched. Nothing is replayed on the target machine, and reinstalling dependencies cannot revert it.
 
 ## Known limitations
 
-- Patch anchors are pinned to specific upstream text. When the wallpaper engine changes that code, `postinstall` reports `anchor missing` and skips — the anchors in `scripts/` then need updating.
+- Patch anchors are pinned to specific upstream text (the regexes and literals in `scripts/fuse-wallpaper.mjs`). When you move to a wallpaper engine version that changed that code, `npm run build` stops with `anchor missing`; update the anchors in `scripts/` and re-freeze `vendor/`.
 - The engine's theme presets and colour controls still live in the library tab. Keeping only theme mode and the thinking indicator would need row-level filtering, but the rendered row object only carries `{rank, node}` — the pref name is not reachable from the renderer.
 - Liquid glass appearance is decided by the wallpaper engine; Claude Style does not override it.
 
@@ -192,3 +187,4 @@ The artifact patches are **build-time text rewrites**: at runtime there are no o
 MIT — see [LICENSE](LICENSE).
 
 Both upstream projects are MIT as well: Claude Style © Nwflower, Wallpaper Engine © elysia395 and its contributors. Modifications in this repository are released under the same licence.
+See [docs/THIRD_PARTY_NOTICES.md](docs/THIRD_PARTY_NOTICES.md) for the per-package list, the full MIT text, and the "frozen at build time, zero install scripts" statement.

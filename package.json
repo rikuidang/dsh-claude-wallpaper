@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-wallpaper",
   "description": "Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI, merged with the Wallpaper Engine background stack: wallpaper picker, library and rotation, Steam Workshop browser, liquid glass, scene/web/video wallpapers behind the interface.",
-  "version": "0.26.1",
+  "version": "0.27.0",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",
@@ -27,23 +27,15 @@
     "lib",
     "!lib/**/*.map",
     "!lib/assets/*.map.br",
+    "vendor",
     "locale",
     "skin.json",
     "cordis.patch.yml",
     "docs/CHANGELOG.md",
+    "docs/THIRD_PARTY_NOTICES.md",
     "README.md",
-    "LICENSE",
-    "scripts/embed-tone.mjs",
-    "scripts/verify-bundle.mjs",
-    "scripts/fuse-wallpaper.mjs",
-    "scripts/verify-fusion.mjs",
-    "lib/.fuse-backup",
-    "scripts/engine-about.mjs",
-    "scripts/capture-dsh.ps1",
-    "scripts/click-dsh.ps1",
-    "scripts/release.mjs",
-    "scripts/engine-library-merge.mjs",
-    "README.en.md"
+    "README.en.md",
+    "LICENSE"
   ],
   "keywords": [
     "dsh",
@@ -71,23 +63,27 @@
     }
   },
   "dependencies": {
-    "dsh-plugin-wallpaper-engine": "1.5.2",
-    "dsh-plugin-wallpaper-engine-glass": "1.5.2",
-    "dsh-plugin-wallpaper-engine-media-bridge": "1.5.2"
+    "webwallgl": "^3.1.1",
+    "x11": "^4.3.1"
   },
   "scripts": {
+    "vendor": "node scripts/vendor-upstream.mjs",
     "fuse": "node scripts/fuse-wallpaper.mjs",
     "unfuse": "node scripts/fuse-wallpaper.mjs --revert",
+    "about": "node scripts/engine-about.mjs",
+    "merge-library": "node scripts/engine-library-merge.mjs",
     "embed-tone": "node scripts/embed-tone.mjs",
+    "build": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs && node scripts/engine-library-merge.mjs && node scripts/embed-tone.mjs",
     "verify": "node scripts/verify-bundle.mjs && node scripts/verify-fusion.mjs",
     "verify:bundle": "node scripts/verify-bundle.mjs",
     "verify:fusion": "node scripts/verify-fusion.mjs",
-    "postinstall": "node scripts/fuse-wallpaper.mjs && node scripts/engine-about.mjs && node scripts/engine-library-merge.mjs || node -e \"console.error('[dsh-claude-wallpaper] fusion incomplete')\"",
-    "about": "node scripts/engine-about.mjs",
-    "release": "node scripts/release.mjs",
-    "merge-library": "node scripts/engine-library-merge.mjs"
+    "release": "node scripts/release.mjs"
   },
   "author": "rikuidang",
+  "contributors": [
+    "Nwflower (dsh-claude-style, MIT)",
+    "elysia395 and the dsh-wallpaper-engine contributors (MIT)"
+  ],
   "repository": {
     "type": "git",
     "url": "git+ssh://git@ssh.github.com:443/rikuidang/dsh-claude-wallpaper.git"

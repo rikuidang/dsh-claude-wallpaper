@@ -2,6 +2,24 @@
 
 本文件只记录**本仓库**的版本。/ Only versions of this repository are recorded here.
 
+## [0.27.0] - 2026-12-08
+
+**不再在安装期改动别的包的文件。** 上游壁纸引擎代码改为**构建期冻结**进 `vendor/`，
+随 tarball 发布；`postinstall` 与对 `node_modules` 里其他插件的定位/覆写全部移除。
+
+- `vendor/` 内置 5 个上游包（主包 + media-bridge / glass / about-notice / mascot-avatar），
+  各自保留 `package.json`、`name` 与完整 MIT `LICENSE`
+- `cordis.patch.yml` 改用**相对行名** `./vendor/<pkg>/lib/index.js`：DSH 解析 patch 时会把
+  相对行名锚定在 patch 文件旁（`anchorInsertedPluginNames`），因此不依赖 profile 的
+  `node_modules` 布局，也不要求上游包被单独安装
+- 删除 `scripts.postinstall`、`lib/host/fuse.js`、宿主启动期的融合自愈
+- `dependencies` 只剩 `webwallgl` 与 `x11`（上游真正的运行期依赖）；三个上游包条目移除，
+  避免同一 packageName 从两个 Loader 源解析
+- 引擎子包启动自检照旧生效：`vendor/` 内自带一份行名相对的 `cordis.patch.yml` 供它解析
+- 构建脚本入 git、出 tarball：`scripts/vendor-upstream.mjs` 可从 npm 全量重建 `vendor/`
+- 新增 `docs/THIRD_PARTY_NOTICES.md`：五个包逐个列明、MIT 全文一份、上游致谢逐字保留
+- 新增 `contributors` 字段，标注两个上游项目与各自作者
+
 ## [0.26.0] - 2026-12-06
 
 - 壁纸引擎的「外观」面板并入「壁纸库」页签；「外观」页签移除

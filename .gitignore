@@ -1,6 +1,11 @@
 node_modules/
 *.tgz
 *.log
-lib/.fuse-backup/
+
+# 构建中间产物（不进 tarball，也不进 git）
+.build/
 *.tmp-fuse
 .dsh-fuse.tmp
+
+# 截图产物
+docs/shots/*.tmp.png
