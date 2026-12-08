@@ -9,3 +9,4 @@ node_modules/
 
 # 截图产物
 docs/shots/*.tmp.png
+.npmrc
