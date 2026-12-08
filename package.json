@@ -1,7 +1,7 @@
 {
   "name": "dsh-claude-wallpaper",
   "description": "Claude Code Desktop theme for DeepSeek Harness (dsh) web GUI, merged with the Wallpaper Engine background stack: wallpaper picker, library and rotation, Steam Workshop browser, liquid glass, scene/web/video wallpapers behind the interface.",
-  "version": "0.27.0",
+  "version": "0.27.2",
   "type": "module",
   "main": "lib/host/index.js",
   "icon": "lib/claude-mark.svg",
@@ -28,6 +28,9 @@
     "!lib/**/*.map",
     "!lib/assets/*.map.br",
     "vendor",
+    "scripts",
+    "!scripts/*.ps1",
+    "!scripts/npm-approve.sh",
     "locale",
     "skin.json",
     "cordis.patch.yml",

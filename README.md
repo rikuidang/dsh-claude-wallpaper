@@ -76,11 +76,11 @@
 
 ### 方式二：从 npm 安装
 
-包已发布到 npm（`latest` = `0.27.0`，MIT）：
+包已发布到 npm（`latest` = `0.27.2`，MIT）：
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.0
+pnpm add dsh-claude-wallpaper@0.27.2
 ```
 
 然后重启 DSH。

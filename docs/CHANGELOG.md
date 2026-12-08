@@ -2,6 +2,13 @@
 
 本文件只记录**本仓库**的版本。/ Only versions of this repository are recorded here.
 
+## [0.27.2] - 2026-12-08
+
+`package.json` 的 `files` 现在包含 `scripts/`（排除 `*.ps1` 与本机发布辅助脚本）。
+0.27.0 里 `scripts` 字段仍声明了 `fuse` / `verify` / `vendor` 等命令，但 `scripts/` 没随包发出，
+装到 profile 后这些命令会指向不存在的文件。构建脚本一并发布，审计者也能看到
+`vendor/` 是怎么从 npm 重建出来的。
+
 ## [0.27.0] - 2026-12-08
 
 **不再在安装期改动别的包的文件。** 上游壁纸引擎代码改为**构建期冻结**进 `vendor/`，

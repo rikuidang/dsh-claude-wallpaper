@@ -77,11 +77,11 @@ nothing outside the package is touched.
 
 ### Option 2 — install from npm
 
-Published on npm (`latest` = `0.27.0`, MIT):
+Published on npm (`latest` = `0.27.2`, MIT):
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.0
+pnpm add dsh-claude-wallpaper@0.27.2
 ```
 
 Then restart DSH.
