@@ -60,7 +60,7 @@ The wallpaper engine **can no longer change any text colour**:
 
 | Dependency | Version |
 |---|---|
-| DeepSeek Harness | `>= 0.2.2-rc.3` |
+| DeepSeek Harness | `^0.2.2-rc.3 \|\| ^0.3.0-rc.5` |
 | Node.js | `>= 22.12.0` |
 
 Wallpapers additionally require a local [Wallpaper Engine](https://www.wallpaperengine.io/) installation (Steam) — the plugin discovers wallpapers from the Steam library folders. The plugin installs fine without it; there just won't be any wallpaper sources.
@@ -77,11 +77,11 @@ nothing outside the package is touched.
 
 ### Option 2 — install from npm
 
-Published on npm (`latest` = `0.27.2`, MIT):
+Published on npm (`latest` = `0.27.3`, MIT):
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.2
+pnpm add dsh-claude-wallpaper@0.27.3
 ```
 
 Then restart DSH.

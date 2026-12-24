@@ -2,6 +2,19 @@
 
 本文件只记录**本仓库**的版本。/ Only versions of this repository are recorded here.
 
+## [0.27.3] - 2026-12-24
+
+**适配 DSH 0.3.0-rc.5。** DSH 0.3 起在启动前对每个插件行做 `engines.dsh` 兼容性检查，
+对不上就在加载前把该行禁用。上游壁纸引擎包（vendored 1.5.2）只声明了 `^0.2.0-rc.1`，
+于是 `wallpaper-engine` 整行被禁用，依赖它的 media-bridge / glass 一起卡在 pending ——
+设置里的 Claude Style 还在，壁纸和液态玻璃却没了。
+
+- `vendor/dsh-plugin-wallpaper-engine/package.json` 的 `engines.dsh` 放宽为
+  `^0.2.0-rc.1 || ^0.3.0-rc.5`（0.3.0-rc.5 下实测启动与界面正常）
+- `scripts/vendor-upstream.mjs` 在冻结后自动写入这个范围，重跑 vendor 不会丢
+- 根包补上顶层 `engines.dsh`：`^0.2.2-rc.3 || ^0.3.0-rc.5`；`dsh.engines.dsh` 同步
+- 无需改动运行时代码；其余行为不变
+
 ## [0.27.2] - 2026-12-08
 
 `package.json` 的 `files` 现在包含 `scripts/`（排除 `*.ps1` 与本机发布辅助脚本）。

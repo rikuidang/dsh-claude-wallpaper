@@ -221,6 +221,23 @@ function rewriteImports(engineDir) {
 }
 
 /**
+ * 上游把 `engines.dsh` 钉死在 `^0.2.0-rc.1`。DSH 0.3 在加载前按
+ * `semver.satisfies(version, range, { includePrerelease: true })` 做检查，
+ * 对不上就把整行禁用（`dsh: disabling profile plugin row "wallpaper-engine"`），
+ * 壁纸与液态玻璃一起消失。这里把范围放宽到已实测的 0.2 与 0.3：
+ * 上游 1.5.2 的代码在 0.3.0-rc.5 下运行正常，只是声明没跟上。
+ */
+const DSH_RANGE = '^0.2.0-rc.1 || ^0.3.0-rc.5';
+
+function widenEnginesRange(engineDir) {
+  const file = join(engineDir, 'package.json');
+  const manifest = JSON.parse(readFileSync(file, 'utf8'));
+  manifest.engines = { ...manifest.engines, dsh: DSH_RANGE };
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+  log(`engines.dsh -> ${DSH_RANGE}`);
+}
+
+/**
  * 子包 tarball 里**没有 LICENSE 文件**（只有主包带），但它们同样是 MIT 覆盖的代码。
  * 冻结时把主包那份 MIT 原文复制进每个子包目录 —— 许可要求「随副本附带版权声明与
  * 许可全文」，这条是硬要求，不是补丁。
@@ -285,6 +302,7 @@ async function main() {
   const engineDir = join(VENDOR, 'dsh-plugin-wallpaper-engine');
   prune(engineDir);
   rewriteImports(engineDir);
+  widenEnginesRange(engineDir);
   propagateLicence();
   writeVendorPatch(engineDir);
   await selfCheck();

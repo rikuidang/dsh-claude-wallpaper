@@ -60,7 +60,7 @@
 
 | 依赖 | 版本 |
 |---|---|
-| DeepSeek Harness | `>= 0.2.2-rc.3` |
+| DeepSeek Harness | `^0.2.2-rc.3 \|\| ^0.3.0-rc.5` |
 | Node.js | `>= 22.12.0` |
 
 壁纸功能需要本机安装 [Wallpaper Engine](https://www.wallpaperengine.io/)（Steam），插件会从 Steam 库目录自动发现壁纸。没有 Wallpaper Engine 也能装，只是没有可选的壁纸源。
@@ -76,11 +76,11 @@
 
 ### 方式二：从 npm 安装
 
-包已发布到 npm（`latest` = `0.27.2`，MIT）：
+包已发布到 npm（`latest` = `0.27.3`，MIT）：
 
 ```bash
 cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.2
+pnpm add dsh-claude-wallpaper@0.27.3
 ```
 
 然后重启 DSH。
