@@ -68,25 +68,17 @@ Wallpapers additionally require a local [Wallpaper Engine](https://www.wallpaper
 ### Option 1 — install from a release (recommended)
 
 1. Open [Releases](https://github.com/rikuidang/dsh-claude-wallpaper/releases) and download `dsh-claude-wallpaper-<version>.tgz`.
-2. Install that package from the DSH plugin manager ("install from file"), or follow Option 3.
+2. Install that package from the DSH plugin manager ("install from file"), or follow Option 2.
 3. **Restart DSH**, then reload the UI.
 
 Installing runs **no scripts**: the wallpaper engine's code is frozen into the package's `vendor/`
 directory at build time, so installation is just an unpack. There is nothing to wait for and
 nothing outside the package is touched.
 
-### Option 2 — install from npm
+### Option 2 — install manually
 
-Published on npm (`latest` = `0.27.3`, MIT):
-
-```bash
-cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.3
-```
-
-Then restart DSH.
-
-### Option 3 — install manually
+> This package is **no longer published to npm**. Older versions stay on the registry but
+> will not be updated. Download the tgz from Releases instead.
 
 ```bash
 cd ~/.dsh/profiles/desktop
@@ -104,7 +96,7 @@ Then restart DSH.
 > pnpm may print `Ignored build scripts`. This package has **no** `postinstall`, so that notice is
 > unrelated; if the profile's `allowBuilds` still has an entry for an older version, drop it.
 
-### Option 4 — from source
+### Option 3 — from source
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git

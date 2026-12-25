@@ -74,18 +74,9 @@
 安装**不执行任何脚本**：壁纸引擎的代码在构建期就已经冻结进包内的 `vendor/`，安装只是解压。
 所以装完不需要等 `postinstall`，也不会去改动 `node_modules` 里任何别的插件。
 
-### 方式二：从 npm 安装
+### 方式二：手动安装
 
-包已发布到 npm（`latest` = `0.27.3`，MIT）：
-
-```bash
-cd ~/.dsh/profiles/desktop
-pnpm add dsh-claude-wallpaper@0.27.3
-```
-
-然后重启 DSH。
-
-### 方式三：手动安装
+> 这个包**不再发布到 npm**，旧版本留在 registry 上但不再更新。请从 Releases 下载 tgz 安装。
 
 ```bash
 cd ~/.dsh/profiles/desktop
@@ -103,7 +94,7 @@ python -c "import json;print(json.load(open('package.json'))['dependencies'].get
 > pnpm 可能提示 `Ignored build scripts`。本包**没有** `postinstall`，这条提示与它无关；
 > 如果 profile 的 `allowBuilds` 里留着旧版本的条目，可以直接删掉。
 
-### 方式四：从源码
+### 方式三：从源码
 
 ```bash
 git clone https://github.com/rikuidang/dsh-claude-wallpaper.git

@@ -2,6 +2,20 @@
 
 本文件只记录**本仓库**的版本。/ Only versions of this repository are recorded here.
 
+## [0.27.4] - 2026-12-25
+
+**修掉开壁纸时「正在准备工具调用」那行变成一整块不透明黑板的问题。**
+
+主题包为了把等待行钉在输入框上方，给它刷了一层底色（`--dsh-claude-canvas`），
+用来盖住滚到它下面的内容。开了壁纸之后 body 和对话区都已经改成透明 + 液态玻璃，
+只有这一行还在刷**不透明**画布色，深色主题下就是一块纯黑矩形，`:after` 又把它往下拉高了一截。
+
+- `lib/client.js`：壁纸开启（`[data-we-wallpaper]`）时等待行改用
+  `color-mix(in srgb, var(--dsh-claude-canvas) 52%, transparent)` + `backdrop-filter: blur(14px) saturate(1.6)`，
+  不再有不透明底；`:after` 同步加模糊，继承来的底色因此也是半透明的
+- 未开壁纸时的行为完全不变
+
+## [0.27.3] - 2026-12-24
 ## [0.27.3] - 2026-12-24
 
 **适配 DSH 0.3.0-rc.5。** DSH 0.3 起在启动前对每个插件行做 `engines.dsh` 兼容性检查，
